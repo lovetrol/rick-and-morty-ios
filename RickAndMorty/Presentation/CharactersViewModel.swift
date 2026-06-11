@@ -8,6 +8,8 @@ final class CharactersViewModel: ObservableObject {
     @Published var isLoadingMore = false
     @Published var errorMessage: String?
     @Published var query: String = ""
+    @Published var statusFilter: CharacterStatus?
+    @Published var speciesFilter: String = ""
 
     private let getCharacters: GetCharactersUseCase
     private var nextPage = 1
@@ -15,6 +17,10 @@ final class CharactersViewModel: ObservableObject {
 
     init(getCharacters: GetCharactersUseCase) {
         self.getCharacters = getCharacters
+    }
+
+    var hasActiveFilters: Bool {
+        statusFilter != nil || !speciesFilter.isEmpty
     }
 
     func onAppearLoad() async {
@@ -34,6 +40,16 @@ final class CharactersViewModel: ObservableObject {
         await loadFirstPage()
     }
 
+    func applyFilters() async {
+        await loadFirstPage()
+    }
+
+    func clearFilters() async {
+        statusFilter = nil
+        speciesFilter = ""
+        await loadFirstPage()
+    }
+
     func loadNextPageIfNeeded(current: Character) async {
         guard !isLoadingMore, !isLoading, !endReached else { return }
         guard current.id == characters.last?.id else { return }
@@ -43,7 +59,12 @@ final class CharactersViewModel: ObservableObject {
 
     private func fetch(reset: Bool) async {
         do {
-            let result = try await getCharacters(page: nextPage, name: query.isEmpty ? nil : query)
+            let result = try await getCharacters(
+                page: nextPage,
+                name: query.isEmpty ? nil : query,
+                status: statusFilter?.rawValue,
+                species: speciesFilter.isEmpty ? nil : speciesFilter
+            )
             nextPage += 1
             endReached = !result.hasNextPage
             characters = reset ? result.items : characters + result.items

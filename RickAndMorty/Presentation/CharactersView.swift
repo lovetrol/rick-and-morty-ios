@@ -2,22 +2,45 @@ import SwiftUI
 
 struct CharactersView: View {
     @StateObject private var viewModel: CharactersViewModel
+    @State private var showFilters = false
 
-    init(viewModel: CharactersViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+    init() {
+        _viewModel = StateObject(wrappedValue: CharactersViewModel(
+            getCharacters: DIContainer.shared.resolve(GetCharactersUseCase.self)
+        ))
     }
 
     var body: some View {
         NavigationStack {
             content
                 .navigationTitle("Personajes")
-                .searchable(text: $viewModel.query, prompt: "Buscar personaje")
+                .searchable(text: $viewModel.query, prompt: "Buscar por nombre")
                 .onSubmit(of: .search) {
                     Task { await viewModel.search() }
                 }
-                .task {
-                    await viewModel.onAppearLoad()
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            showFilters = true
+                        } label: {
+                            Image(systemName: viewModel.hasActiveFilters
+                                  ? "line.3.horizontal.decrease.circle.fill"
+                                  : "line.3.horizontal.decrease.circle")
+                        }
+                    }
                 }
+                .sheet(isPresented: $showFilters) {
+                    CharacterFiltersView(
+                        status: $viewModel.statusFilter,
+                        species: $viewModel.speciesFilter,
+                        onApply: { Task { await viewModel.applyFilters() } },
+                        onClear: { Task { await viewModel.clearFilters() } }
+                    )
+                }
+                .navigationDestination(for: Character.self) { character in
+                    CharacterDetailView(character: character)
+                }
+                .task { await viewModel.onAppearLoad() }
         }
     }
 
@@ -33,10 +56,12 @@ struct CharactersView: View {
         } else {
             List {
                 ForEach(viewModel.characters) { character in
-                    CharacterRow(character: character)
-                        .task {
-                            await viewModel.loadNextPageIfNeeded(current: character)
-                        }
+                    NavigationLink(value: character) {
+                        CharacterRow(character: character)
+                    }
+                    .task {
+                        await viewModel.loadNextPageIfNeeded(current: character)
+                    }
                 }
                 if viewModel.isLoadingMore {
                     HStack {
@@ -47,14 +72,12 @@ struct CharactersView: View {
                 }
             }
             .listStyle(.plain)
-            .refreshable {
-                await viewModel.loadFirstPage()
-            }
+            .refreshable { await viewModel.loadFirstPage() }
         }
     }
 }
 
-private struct CharacterRow: View {
+struct CharacterRow: View {
     let character: Character
 
     var body: some View {
@@ -70,11 +93,56 @@ private struct CharacterRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(character.name)
                     .font(.headline)
-                Text("\(character.species) - \(character.status.rawValue)")
+                Text("\(character.species) - \(character.status.label)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+private struct CharacterFiltersView: View {
+    @Binding var status: CharacterStatus?
+    @Binding var species: String
+    let onApply: () -> Void
+    let onClear: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Estado") {
+                    Picker("Estado", selection: $status) {
+                        Text("Todos").tag(CharacterStatus?.none)
+                        ForEach(CharacterStatus.allCases, id: \.self) { value in
+                            Text(value.label).tag(CharacterStatus?.some(value))
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                Section("Especie") {
+                    TextField("Ej. Human, Alien", text: $species)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                }
+            }
+            .navigationTitle("Filtros")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Limpiar") {
+                        onClear()
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Aplicar") {
+                        onApply()
+                        dismiss()
+                    }
+                }
+            }
+        }
     }
 }

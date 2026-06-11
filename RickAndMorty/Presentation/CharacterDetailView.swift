@@ -1,0 +1,110 @@
+import SwiftUI
+
+struct CharacterDetailView: View {
+    @StateObject private var viewModel: CharacterDetailViewModel
+
+    init(character: Character) {
+        _viewModel = StateObject(wrappedValue: CharacterDetailViewModel(
+            character: character,
+            getEpisodes: DIContainer.shared.resolve(GetEpisodesUseCase.self),
+            isFavorite: DIContainer.shared.resolve(IsFavoriteUseCase.self),
+            toggleFavorite: DIContainer.shared.resolve(ToggleFavoriteUseCase.self),
+            setEpisodeWatched: DIContainer.shared.resolve(SetEpisodeWatchedUseCase.self)
+        ))
+    }
+
+    private var character: Character { viewModel.character }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                AsyncImage(url: URL(string: character.imageURL)) { image in
+                    image.resizable().scaledToFit()
+                } placeholder: {
+                    Color.gray.opacity(0.2).frame(height: 300)
+                }
+                .frame(maxWidth: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+
+                VStack(alignment: .leading, spacing: 10) {
+                    infoRow("Estado", character.status.label)
+                    infoRow("Especie", character.species)
+                    if !character.type.isEmpty {
+                        infoRow("Tipo", character.type)
+                    }
+                    infoRow("Género", character.gender)
+                    infoRow("Origen", character.originName)
+                    infoRow("Ubicación", character.locationName)
+                }
+
+                NavigationLink {
+                    CharacterLocationMapView(character: character)
+                } label: {
+                    Label("Ver en mapa", systemImage: "map")
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.accentColor.opacity(0.15))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+
+                episodesSection
+            }
+            .padding()
+        }
+        .navigationTitle(character.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    viewModel.toggleFavorite()
+                } label: {
+                    Image(systemName: viewModel.isFavorite ? "star.fill" : "star")
+                        .foregroundStyle(viewModel.isFavorite ? .yellow : .primary)
+                }
+                .accessibilityLabel(viewModel.isFavorite ? "Quitar de favoritos" : "Agregar a favoritos")
+            }
+        }
+        .task { await viewModel.onAppear() }
+    }
+
+    private func infoRow(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .top) {
+            Text(title).foregroundStyle(.secondary)
+            Spacer()
+            Text(value).multilineTextAlignment(.trailing)
+        }
+    }
+
+    @ViewBuilder
+    private var episodesSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Episodios (\(character.episodeIds.count))")
+                .font(.headline)
+
+            if viewModel.isLoadingEpisodes {
+                ProgressView().frame(maxWidth: .infinity)
+            } else if let error = viewModel.episodesError {
+                Text(error).foregroundStyle(.secondary)
+            } else {
+                ForEach(viewModel.episodes) { episode in
+                    Button {
+                        viewModel.toggleWatched(episode)
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(episode.name).foregroundStyle(.primary)
+                                Text(episode.code).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: episode.watched ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(episode.watched ? .green : .secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Divider()
+                }
+            }
+        }
+    }
+}
