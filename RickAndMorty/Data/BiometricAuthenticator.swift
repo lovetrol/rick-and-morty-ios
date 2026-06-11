@@ -1,4 +1,5 @@
 import LocalAuthentication
+import os
 
 /// Autenticación biométrica (Face ID / Touch ID) con respaldo al código del dispositivo.
 final class BiometricAuthenticator: @unchecked Sendable {
@@ -11,8 +12,14 @@ final class BiometricAuthenticator: @unchecked Sendable {
             ? .deviceOwnerAuthenticationWithBiometrics
             : .deviceOwnerAuthentication
 
+        AppLog.security.info("Solicitando autenticación biométrica")
         return await withCheckedContinuation { continuation in
-            context.evaluatePolicy(policy, localizedReason: reason) { success, _ in
+            context.evaluatePolicy(policy, localizedReason: reason) { success, evalError in
+                if success {
+                    AppLog.security.info("Autenticación biométrica exitosa")
+                } else {
+                    AppLog.security.error("Autenticación fallida: \(evalError?.localizedDescription ?? "desconocido", privacy: .public)")
+                }
                 continuation.resume(returning: success)
             }
         }

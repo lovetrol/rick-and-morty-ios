@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 final class CharacterRepositoryImpl: CharacterRepository {
     private let api: RickAndMortyAPI
@@ -15,6 +16,7 @@ final class CharacterRepositoryImpl: CharacterRepository {
         let response = try await api.getCharacters(page: page, name: name, status: status, species: species)
         let items = response.results.map { $0.toDomain() }
         store.upsert(items)
+        AppLog.data.debug("Personajes obtenidos y cacheados: \(items.count) (pagina \(page))")
         return Page(items: items, page: page, hasNextPage: response.info.next != nil)
     }
 
@@ -44,6 +46,7 @@ final class CharacterRepositoryImpl: CharacterRepository {
 
     func toggleFavorite(_ character: Character) {
         store.toggleFavorite(character)
+        AppLog.data.info("Favorito alternado para personaje \(character.id)")
     }
 
     func watchedEpisodeIds() -> Set<Int> {
