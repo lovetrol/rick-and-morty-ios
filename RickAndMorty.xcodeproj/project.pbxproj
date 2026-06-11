@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		E3B4D84F2FDA337A00A22DEE /* Swinject in Frameworks */ = {isa = PBXBuildFile; productRef = E3B4D84E2FDA337A00A22DEE /* Swinject */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		E3B4D8062FDA1D2000A22DEE /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E3B4D84F2FDA337A00A22DEE /* Swinject in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +117,7 @@
 			);
 			name = RickAndMorty;
 			packageProductDependencies = (
+				E3B4D84E2FDA337A00A22DEE /* Swinject */,
 			);
 			productName = RickAndMorty;
 			productReference = E3B4D7F32FDA1D1E00A22DEE /* RickAndMorty.app */;
@@ -195,6 +201,9 @@
 			);
 			mainGroup = E3B4D7EA2FDA1D1E00A22DEE;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E3B4D84D2FDA337A00A22DEE /* XCRemoteSwiftPackageReference "Swinject" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E3B4D7F42FDA1D1E00A22DEE /* Products */;
 			projectDirPath = "";
@@ -390,6 +399,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = W9JKWHN28V;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
@@ -432,6 +442,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = W9JKWHN28V;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
@@ -605,6 +616,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		E3B4D84D2FDA337A00A22DEE /* XCRemoteSwiftPackageReference "Swinject" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Swinject/Swinject";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.10.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E3B4D84E2FDA337A00A22DEE /* Swinject */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E3B4D84D2FDA337A00A22DEE /* XCRemoteSwiftPackageReference "Swinject" */;
+			productName = Swinject;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E3B4D7EB2FDA1D1E00A22DEE /* Project object */;
 }
