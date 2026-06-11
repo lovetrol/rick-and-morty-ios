@@ -1,6 +1,6 @@
 import Foundation
 
-struct Character: Identifiable, Equatable, Sendable {
+struct Character: Identifiable, Equatable, Hashable, Sendable {
     let id: Int
     let name: String
     let status: CharacterStatus
@@ -13,13 +13,21 @@ struct Character: Identifiable, Equatable, Sendable {
     let episodeIds: [Int]
 }
 
-enum CharacterStatus: String, Sendable {
+enum CharacterStatus: String, Sendable, Hashable, CaseIterable {
     case alive
     case dead
     case unknown
+
+    var label: String {
+        switch self {
+        case .alive: return "Vivo"
+        case .dead: return "Muerto"
+        case .unknown: return "Desconocido"
+        }
+    }
 }
 
-struct Episode: Identifiable, Equatable, Sendable {
+struct Episode: Identifiable, Equatable, Hashable, Sendable {
     let id: Int
     let name: String
     let code: String

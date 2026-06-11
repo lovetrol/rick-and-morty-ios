@@ -28,3 +28,43 @@ struct GetEpisodesUseCase: Sendable {
         try await repository.getEpisodes(ids: ids)
     }
 }
+
+struct GetFavoritesUseCase: Sendable {
+    let repository: CharacterRepository
+
+    func callAsFunction() -> [Character] {
+        repository.favorites()
+    }
+}
+
+struct IsFavoriteUseCase: Sendable {
+    let repository: CharacterRepository
+
+    func callAsFunction(id: Int) -> Bool {
+        repository.isFavorite(id: id)
+    }
+}
+
+struct ToggleFavoriteUseCase: Sendable {
+    let repository: CharacterRepository
+
+    func callAsFunction(_ character: Character) {
+        repository.toggleFavorite(character)
+    }
+}
+
+struct GetWatchedEpisodesUseCase: Sendable {
+    let repository: CharacterRepository
+
+    func callAsFunction() -> Set<Int> {
+        repository.watchedEpisodeIds()
+    }
+}
+
+struct SetEpisodeWatchedUseCase: Sendable {
+    let repository: CharacterRepository
+
+    func callAsFunction(id: Int, watched: Bool) {
+        repository.setEpisodeWatched(id: id, watched: watched)
+    }
+}
