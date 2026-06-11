@@ -60,7 +60,8 @@ El proyecto sigue el patrón MVVM junto con una arquitectura limpia, apoyándose
 
 - macOS reciente
 - Xcode (versión reciente)
-- iOS 16 o superior como objetivo de despliegue
+- iOS 26 o superior (deployment target del proyecto; usa APIs de iOS 17+ como el nuevo MapKit y ContentUnavailableView)
+- Dependencia vía Swift Package Manager: Swinject (Xcode la resuelve al abrir el proyecto)
 
 ## Cómo ejecutar el proyecto
 
