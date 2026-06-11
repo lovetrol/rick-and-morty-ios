@@ -1,0 +1,32 @@
+disabled_rules:
+  - trailing_whitespace
+  - todo
+
+opt_in_rules:
+  - empty_count
+  - closure_spacing
+  - operator_usage_whitespace
+
+included:
+  - RickAndMorty
+  - RickAndMortyTests
+  - RickAndMortyUITests
+
+line_length:
+  warning: 140
+  error: 220
+
+type_body_length:
+  warning: 350
+  error: 500
+
+file_length:
+  warning: 500
+  error: 800
+
+identifier_name:
+  min_length: 1
+  excluded:
+    - id
+    - r
+    - vm
