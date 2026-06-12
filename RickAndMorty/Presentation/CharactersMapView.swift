@@ -52,13 +52,9 @@ struct CharactersMapView: View {
     private func selectionCard(_ character: Character) -> some View {
         NavigationLink(value: character) {
             HStack(spacing: 12) {
-                CachedAsyncImage(url: URL(string: character.imageURL)) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    Color.gray.opacity(0.2)
-                }
-                .frame(width: 48, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                CachedAsyncImage(url: URL(string: character.imageURL))
+                    .frame(width: 48, height: 48)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(character.name).font(.headline)

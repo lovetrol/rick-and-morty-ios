@@ -18,14 +18,11 @@ struct CharacterDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                CachedAsyncImage(url: URL(string: character.imageURL)) { image in
-                    image.resizable().scaledToFit()
-                } placeholder: {
-                    Color.gray.opacity(0.2).frame(height: 300)
-                }
-                .frame(maxWidth: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .accessibilityHidden(true)
+                CachedAsyncImage(url: URL(string: character.imageURL))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 300)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 10) {
                     infoRow("Estado", character.status.label)

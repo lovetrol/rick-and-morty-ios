@@ -36,30 +36,38 @@ final class ImageLoader: @unchecked Sendable {
     }
 }
 
-/// Reemplazo directo de `AsyncImage(url:content:placeholder:)` con cache en memoria y disco.
-struct CachedAsyncImage<Content: View, Placeholder: View>: View {
-    private let url: URL?
-    private let content: (Image) -> Content
-    private let placeholder: () -> Placeholder
+/// Imagen remota con cache y tres estados visibles:
+/// - cargando: esqueleto con shimmer animado (se distingue claramente de "sin imagen").
+/// - exito: la imagen.
+/// - fallo: icono de marcador de posicion.
+struct CachedAsyncImage: View {
+    let url: URL?
+    var contentMode: ContentMode = .fill
 
-    @State private var uiImage: UIImage?
+    @State private var phase: Phase = .loading
 
-    init(
-        url: URL?,
-        @ViewBuilder content: @escaping (Image) -> Content,
-        @ViewBuilder placeholder: @escaping () -> Placeholder
-    ) {
-        self.url = url
-        self.content = content
-        self.placeholder = placeholder
+    private enum Phase: Equatable {
+        case loading
+        case success(UIImage)
+        case failure
     }
 
     var body: some View {
-        ZStack {
-            if let uiImage {
-                content(Image(uiImage: uiImage))
-            } else {
-                placeholder()
+        Group {
+            switch phase {
+            case .loading:
+                ShimmerView()
+            case .success(let image):
+                Image(uiImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: contentMode)
+            case .failure:
+                ZStack {
+                    Color.gray.opacity(0.15)
+                    Image(systemName: "photo")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .task(id: url) { await load() }
@@ -67,16 +75,45 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
 
     private func load() async {
         guard let url else {
-            uiImage = nil
+            phase = .failure
             return
         }
         if let cached = ImageLoader.shared.cachedImage(for: url) {
-            uiImage = cached
+            phase = .success(cached)
             return
         }
-        uiImage = nil
-        if let loaded = await ImageLoader.shared.image(for: url), !Task.isCancelled {
-            uiImage = loaded
+        phase = .loading
+        if let loaded = await ImageLoader.shared.image(for: url) {
+            if !Task.isCancelled { phase = .success(loaded) }
+        } else if !Task.isCancelled {
+            phase = .failure
         }
+    }
+}
+
+/// Esqueleto con un brillo que se desplaza, para indicar "cargando" de forma inequivoca.
+struct ShimmerView: View {
+    @State private var animating = false
+
+    var body: some View {
+        GeometryReader { geo in
+            Color.gray.opacity(0.22)
+                .overlay(
+                    LinearGradient(
+                        colors: [.clear, Color.white.opacity(0.45), .clear],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                    .frame(width: geo.size.width)
+                    .offset(x: animating ? geo.size.width : -geo.size.width)
+                )
+                .clipped()
+        }
+        .onAppear {
+            withAnimation(.linear(duration: 1.1).repeatForever(autoreverses: false)) {
+                animating = true
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
