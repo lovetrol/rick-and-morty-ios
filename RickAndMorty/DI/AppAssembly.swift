@@ -9,7 +9,7 @@ final class AppAssembly: Assembly {
         }.inObjectScope(.container)
 
         container.register(CoreDataCharacterStore.self) { resolver in
-            CoreDataCharacterStore(context: resolver.resolve(PersistenceController.self)!.container.viewContext)
+            CoreDataCharacterStore(container: resolver.resolve(PersistenceController.self)!.container)
         }.inObjectScope(.container)
 
         // Red
