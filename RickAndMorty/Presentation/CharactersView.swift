@@ -82,7 +82,7 @@ struct CharacterRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AsyncImage(url: URL(string: character.imageURL)) { image in
+            CachedAsyncImage(url: URL(string: character.imageURL)) { image in
                 image.resizable().scaledToFill()
             } placeholder: {
                 Color.gray.opacity(0.2)

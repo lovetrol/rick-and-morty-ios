@@ -18,7 +18,7 @@ struct CharacterDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                AsyncImage(url: URL(string: character.imageURL)) { image in
+                CachedAsyncImage(url: URL(string: character.imageURL)) { image in
                     image.resizable().scaledToFit()
                 } placeholder: {
                     Color.gray.opacity(0.2).frame(height: 300)
