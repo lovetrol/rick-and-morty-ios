@@ -77,19 +77,28 @@ struct CharactersView: View {
     @ViewBuilder
     private var listFooter: some View {
         if !viewModel.endReached {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Spacer()
                 ProgressView()
+                    .controlSize(.regular)
                 Text("Cargando más personajes…")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Spacer()
             }
-            .padding(.vertical, 12)
+            .padding(.vertical, 16)
             .listRowSeparator(.hidden)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Cargando más personajes")
-            .onAppear { Task { await viewModel.loadNextPage() } }
+            // .task(id:) es fiable y se reejecuta cuando cambia la cantidad (llego una pagina):
+            // mientras el footer siga visible sigue pidiendo la siguiente, incluso si el usuario
+            // se queda quieto. Al salir de pantalla la tarea se cancela y deja de pedir.
+            .task(id: viewModel.characters.count) {
+                try? await Task.sleep(nanoseconds: 150_000_000)
+                if !Task.isCancelled {
+                    await viewModel.loadNextPage()
+                }
+            }
         } else {
             HStack {
                 Spacer()
