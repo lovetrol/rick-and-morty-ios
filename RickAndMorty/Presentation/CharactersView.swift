@@ -79,8 +79,7 @@ struct CharactersView: View {
         if !viewModel.endReached {
             HStack(spacing: 12) {
                 Spacer()
-                ProgressView()
-                    .controlSize(.regular)
+                InlineSpinner()
                 Text("Cargando más personajes…")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -90,13 +89,12 @@ struct CharactersView: View {
             .listRowSeparator(.hidden)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Cargando más personajes")
-            // .task(id:) es fiable y se reejecuta cuando cambia la cantidad (llego una pagina):
-            // mientras el footer siga visible sigue pidiendo la siguiente, incluso si el usuario
-            // se queda quieto. Al salir de pantalla la tarea se cancela y deja de pedir.
-            .task(id: viewModel.characters.count) {
-                try? await Task.sleep(nanoseconds: 150_000_000)
-                if !Task.isCancelled {
+            // Mientras el footer este visible y falten paginas, sigue pidiendo la siguiente
+            // (incluso si el usuario se queda quieto). Al salir de pantalla el .task se cancela.
+            .task {
+                while !Task.isCancelled && !viewModel.endReached {
                     await viewModel.loadNextPage()
+                    try? await Task.sleep(nanoseconds: 400_000_000)
                 }
             }
         } else {
@@ -148,6 +146,25 @@ struct CharacterRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(character.name). \(character.species), \(character.status.label)")
         .accessibilityHint("Toca para ver el detalle")
+    }
+}
+
+/// Spinner con animacion propia (no depende de ProgressView): siempre visible y girando.
+private struct InlineSpinner: View {
+    @State private var spinning = false
+
+    var body: some View {
+        Circle()
+            .trim(from: 0, to: 0.7)
+            .stroke(Color.secondary, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            .frame(width: 18, height: 18)
+            .rotationEffect(.degrees(spinning ? 360 : 0))
+            .onAppear {
+                withAnimation(.linear(duration: 0.85).repeatForever(autoreverses: false)) {
+                    spinning = true
+                }
+            }
+            .accessibilityHidden(true)
     }
 }
 
