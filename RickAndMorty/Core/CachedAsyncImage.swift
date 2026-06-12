@@ -36,58 +36,46 @@ final class ImageLoader: @unchecked Sendable {
     }
 }
 
-/// Imagen remota con cache y tres estados visibles:
-/// - cargando: esqueleto con shimmer animado (se distingue claramente de "sin imagen").
-/// - exito: la imagen.
-/// - fallo: icono de marcador de posicion.
+/// Imagen remota con cache. Mientras no haya imagen muestra un esqueleto con shimmer y
+/// reintenta ante fallos transitorios (red lenta/saturada): el esqueleto se mantiene hasta
+/// que la imagen aparece, en vez de mostrar un icono de error de forma prematura.
 struct CachedAsyncImage: View {
     let url: URL?
     var contentMode: ContentMode = .fill
 
-    @State private var phase: Phase = .loading
-
-    private enum Phase: Equatable {
-        case loading
-        case success(UIImage)
-        case failure
-    }
+    @State private var image: UIImage?
 
     var body: some View {
         Group {
-            switch phase {
-            case .loading:
-                ShimmerView()
-            case .success(let image):
+            if let image {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: contentMode)
-            case .failure:
-                ZStack {
-                    Color.gray.opacity(0.15)
-                    Image(systemName: "photo")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                }
+            } else {
+                ShimmerView()
             }
         }
         .task(id: url) { await load() }
     }
 
     private func load() async {
-        guard let url else {
-            phase = .failure
-            return
-        }
+        image = nil
+        guard let url else { return }
         if let cached = ImageLoader.shared.cachedImage(for: url) {
-            phase = .success(cached)
+            image = cached
             return
         }
-        phase = .loading
-        if let loaded = await ImageLoader.shared.image(for: url) {
-            if !Task.isCancelled { phase = .success(loaded) }
-        } else if !Task.isCancelled {
-            phase = .failure
+        // Reintenta con backoff ante fallos transitorios; mantiene el shimmer entre intentos.
+        for attempt in 0..<5 {
+            if Task.isCancelled { return }
+            if let loaded = await ImageLoader.shared.image(for: url) {
+                if !Task.isCancelled { image = loaded }
+                return
+            }
+            if Task.isCancelled { return }
+            try? await Task.sleep(nanoseconds: UInt64(attempt + 1) * 500_000_000)
         }
+        // Tras varios intentos seguimos sin imagen: se mantiene el shimmer (preferible al icono).
     }
 }
 
