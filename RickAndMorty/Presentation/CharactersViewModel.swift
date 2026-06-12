@@ -11,9 +11,10 @@ final class CharactersViewModel: ObservableObject {
     @Published var statusFilter: CharacterStatus?
     @Published var speciesFilter: String = ""
 
+    @Published private(set) var endReached = false
+
     private let getCharacters: GetCharactersUseCase
     private var nextPage = 1
-    private var endReached = false
 
     init(getCharacters: GetCharactersUseCase) {
         self.getCharacters = getCharacters
@@ -52,7 +53,10 @@ final class CharactersViewModel: ObservableObject {
 
     func loadNextPageIfNeeded(current: Character) async {
         guard !isLoadingMore, !isLoading, !endReached else { return }
-        guard current.id == characters.last?.id else { return }
+        // Prefetch: dispara la siguiente pagina cuando faltan ~5 filas para el final,
+        // para que el usuario no perciba un final abrupto al hacer scroll rapido.
+        let isNearEnd = characters.suffix(5).contains { $0.id == current.id }
+        guard isNearEnd else { return }
         isLoadingMore = true
         await fetch(reset: false)
     }

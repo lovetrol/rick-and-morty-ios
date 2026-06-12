@@ -25,6 +25,7 @@ struct CharacterDetailView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: 16))
+                .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 10) {
                     infoRow("Estado", character.status.label)
@@ -73,6 +74,8 @@ struct CharacterDetailView: View {
             Spacer()
             Text(value).multilineTextAlignment(.trailing)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title): \(value)")
     }
 
     @ViewBuilder
@@ -80,9 +83,11 @@ struct CharacterDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Episodios (\(character.episodeIds.count))")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
 
             if viewModel.isLoadingEpisodes {
                 ProgressView().frame(maxWidth: .infinity)
+                    .accessibilityLabel("Cargando episodios")
             } else if let error = viewModel.episodesError {
                 Text(error).foregroundStyle(.secondary)
             } else {
@@ -98,10 +103,15 @@ struct CharacterDetailView: View {
                             Spacer()
                             Image(systemName: episode.watched ? "checkmark.circle.fill" : "circle")
                                 .foregroundStyle(episode.watched ? .green : .secondary)
+                                .accessibilityHidden(true)
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(episode.name), \(episode.code)")
+                    .accessibilityValue(episode.watched ? "Visto" : "No visto")
+                    .accessibilityHint("Toca para marcar si lo viste")
                     Divider()
                 }
             }

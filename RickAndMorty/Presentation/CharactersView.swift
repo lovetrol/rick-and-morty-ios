@@ -27,6 +27,8 @@ struct CharactersView: View {
                                   ? "line.3.horizontal.decrease.circle.fill"
                                   : "line.3.horizontal.decrease.circle")
                         }
+                        .accessibilityLabel("Filtros")
+                        .accessibilityValue(viewModel.hasActiveFilters ? "Filtros activos" : "Sin filtros")
                     }
                 }
                 .sheet(isPresented: $showFilters) {
@@ -47,8 +49,7 @@ struct CharactersView: View {
     @ViewBuilder
     private var content: some View {
         if viewModel.isLoading && viewModel.characters.isEmpty {
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            skeletonList
         } else if let error = viewModel.errorMessage, viewModel.characters.isEmpty {
             ContentUnavailableView("Error", systemImage: "exclamationmark.triangle", description: Text(error))
         } else if viewModel.characters.isEmpty {
@@ -63,17 +64,54 @@ struct CharactersView: View {
                         await viewModel.loadNextPageIfNeeded(current: character)
                     }
                 }
-                if viewModel.isLoadingMore {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                        Spacer()
-                    }
-                }
+                listFooter
             }
             .listStyle(.plain)
             .refreshable { await viewModel.loadFirstPage() }
         }
+    }
+
+    /// Pie de lista: indica con claridad si sigue cargando mas o si ya no hay mas,
+    /// para que el usuario no confunda "cargando" con "fin de la lista".
+    @ViewBuilder
+    private var listFooter: some View {
+        if viewModel.isLoadingMore {
+            HStack(spacing: 10) {
+                Spacer()
+                ProgressView()
+                Text("Cargando más personajes…")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding(.vertical, 12)
+            .listRowSeparator(.hidden)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Cargando más personajes")
+        } else if viewModel.endReached {
+            HStack {
+                Spacer()
+                Text("No hay más personajes")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding(.vertical, 12)
+            .listRowSeparator(.hidden)
+            .accessibilityLabel("Fin de la lista. No hay más personajes")
+        }
+    }
+
+    /// Esqueleto de carga inicial: filas atenuadas (redacted) para anticipar la estructura.
+    private var skeletonList: some View {
+        List(0..<8, id: \.self) { _ in
+            CharacterRow(character: .placeholder)
+                .redacted(reason: .placeholder)
+        }
+        .listStyle(.plain)
+        .disabled(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Cargando personajes")
     }
 }
 
@@ -89,6 +127,7 @@ struct CharacterRow: View {
             }
             .frame(width: 56, height: 56)
             .clipShape(RoundedRectangle(cornerRadius: 8))
+            .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(character.name)
@@ -99,6 +138,27 @@ struct CharacterRow: View {
             }
         }
         .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(character.name). \(character.species), \(character.status.label)")
+        .accessibilityHint("Toca para ver el detalle")
+    }
+}
+
+private extension Character {
+    /// Personaje ficticio para el esqueleto de carga (se muestra atenuado).
+    static var placeholder: Character {
+        Character(
+            id: -1,
+            name: "Nombre del personaje",
+            status: .alive,
+            species: "Especie",
+            type: "",
+            gender: "",
+            imageURL: "",
+            originName: "",
+            locationName: "",
+            episodeIds: []
+        )
     }
 }
 
