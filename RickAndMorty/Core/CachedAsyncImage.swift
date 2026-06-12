@@ -58,6 +58,7 @@ struct CachedAsyncImage: View {
         .task(id: url) { await load() }
     }
 
+    @MainActor
     private func load() async {
         image = nil
         guard let url else { return }
