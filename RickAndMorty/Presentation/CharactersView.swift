@@ -71,11 +71,12 @@ struct CharactersView: View {
         }
     }
 
-    /// Pie de lista: indica con claridad si sigue cargando mas o si ya no hay mas,
-    /// para que el usuario no confunda "cargando" con "fin de la lista".
+    /// Pie de lista: mientras falten paginas muestra SIEMPRE el indicador de carga (no solo
+    /// durante la descarga en curso), y al aparecer dispara la siguiente pagina. Cuando ya no
+    /// hay mas, lo cambia por "No hay mas personajes". Asi nunca parece el final por error.
     @ViewBuilder
     private var listFooter: some View {
-        if viewModel.isLoadingMore {
+        if !viewModel.endReached {
             HStack(spacing: 10) {
                 Spacer()
                 ProgressView()
@@ -88,7 +89,8 @@ struct CharactersView: View {
             .listRowSeparator(.hidden)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Cargando más personajes")
-        } else if viewModel.endReached {
+            .onAppear { Task { await viewModel.loadNextPage() } }
+        } else {
             HStack {
                 Spacer()
                 Text("No hay más personajes")

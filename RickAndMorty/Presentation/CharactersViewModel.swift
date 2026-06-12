@@ -51,14 +51,17 @@ final class CharactersViewModel: ObservableObject {
         await loadFirstPage()
     }
 
-    func loadNextPageIfNeeded(current: Character) async {
+    func loadNextPage() async {
         guard !isLoadingMore, !isLoading, !endReached else { return }
-        // Prefetch: dispara la siguiente pagina cuando faltan ~5 filas para el final,
-        // para que el usuario no perciba un final abrupto al hacer scroll rapido.
-        let isNearEnd = characters.suffix(5).contains { $0.id == current.id }
-        guard isNearEnd else { return }
         isLoadingMore = true
         await fetch(reset: false)
+    }
+
+    func loadNextPageIfNeeded(current: Character) async {
+        // Prefetch: dispara la siguiente pagina cuando faltan ~5 filas para el final,
+        // para que el usuario no perciba un final abrupto al hacer scroll rapido.
+        guard characters.suffix(5).contains(where: { $0.id == current.id }) else { return }
+        await loadNextPage()
     }
 
     private func fetch(reset: Bool) async {
