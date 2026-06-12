@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 protocol CharacterRepository: Sendable {
     // Remoto
@@ -8,6 +9,7 @@ protocol CharacterRepository: Sendable {
 
     // Persistencia local (Core Data)
     func favorites() -> [Character]
+    func observeFavorites() -> AnyPublisher<[Character], Never>
     func isFavorite(id: Int) -> Bool
     func toggleFavorite(_ character: Character)
     func watchedEpisodeIds() -> Set<Int>

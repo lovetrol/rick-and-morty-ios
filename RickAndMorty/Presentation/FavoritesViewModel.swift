@@ -8,11 +8,12 @@ final class FavoritesViewModel: ObservableObject {
     @Published var isAuthenticating = false
     @Published var authError: String?
 
-    private let getFavorites: GetFavoritesUseCase
+    private let observeFavorites: ObserveFavoritesUseCase
     private let biometric: BiometricAuthenticator
+    private var isObserving = false
 
-    init(getFavorites: GetFavoritesUseCase, biometric: BiometricAuthenticator) {
-        self.getFavorites = getFavorites
+    init(observeFavorites: ObserveFavoritesUseCase, biometric: BiometricAuthenticator) {
+        self.observeFavorites = observeFavorites
         self.biometric = biometric
     }
 
@@ -23,13 +24,19 @@ final class FavoritesViewModel: ObservableObject {
         isAuthenticating = false
         isUnlocked = success
         if success {
-            load()
+            observe()
         } else {
             authError = "No se pudo autenticar. Intenta de nuevo."
         }
     }
 
-    func load() {
-        favorites = getFavorites()
+    /// Se suscribe una sola vez al flujo de favoritos; a partir de aqui la lista se
+    /// actualiza al instante cuando se marca o desmarca un favorito en cualquier pantalla.
+    private func observe() {
+        guard !isObserving else { return }
+        isObserving = true
+        observeFavorites()
+            .receive(on: DispatchQueue.main)
+            .assign(to: &$favorites)
     }
 }

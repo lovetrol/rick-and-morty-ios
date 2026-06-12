@@ -1,4 +1,5 @@
 import CoreData
+import Combine
 
 /// Fuente de datos local sobre Core Data: cachea personajes, favoritos y episodios vistos.
 final class CoreDataCharacterStore: @unchecked Sendable {
@@ -31,6 +32,20 @@ final class CoreDataCharacterStore: @unchecked Sendable {
             result = entities.map { $0.toDomain() }
         }
         return result
+    }
+
+    /// Emite los favoritos y vuelve a emitir en cada guardado de Core Data, para que la
+    /// lista se actualice al instante (equivalente al Flow de Room en Android).
+    func favoritesPublisher() -> AnyPublisher<[Character], Never> {
+        let store = self
+        let initial = Deferred { Just(store.favorites()) }
+        let updates = NotificationCenter.default
+            .publisher(for: .NSManagedObjectContextDidSave, object: context)
+            .map { _ in store.favorites() }
+        return initial
+            .merge(with: updates)
+            .receive(on: DispatchQueue.main)
+            .eraseToAnyPublisher()
     }
 
     func isFavorite(id: Int) -> Bool {

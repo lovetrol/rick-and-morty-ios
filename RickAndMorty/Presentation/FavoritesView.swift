@@ -5,7 +5,7 @@ struct FavoritesView: View {
 
     init() {
         _viewModel = StateObject(wrappedValue: FavoritesViewModel(
-            getFavorites: DIContainer.shared.resolve(GetFavoritesUseCase.self),
+            observeFavorites: DIContainer.shared.resolve(ObserveFavoritesUseCase.self),
             biometric: BiometricAuthenticator()
         ))
     }
@@ -43,8 +43,6 @@ struct FavoritesView: View {
                 }
             }
             .listStyle(.plain)
-            .refreshable { viewModel.load() }
-            .onAppear { viewModel.load() }
         }
     }
 

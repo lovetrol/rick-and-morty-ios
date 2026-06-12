@@ -1,4 +1,5 @@
 import XCTest
+import Combine
 @testable import RickAndMorty
 
 // MARK: - Mock
@@ -27,6 +28,10 @@ final class MockCharacterRepository: CharacterRepository, @unchecked Sendable {
 
     func favorites() -> [Character] {
         charactersById.values.filter { favoriteIds.contains($0.id) }
+    }
+
+    func observeFavorites() -> AnyPublisher<[Character], Never> {
+        Just(favorites()).eraseToAnyPublisher()
     }
 
     func isFavorite(id: Int) -> Bool {

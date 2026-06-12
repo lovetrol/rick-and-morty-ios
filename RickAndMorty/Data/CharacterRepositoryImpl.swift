@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import os
 
 final class CharacterRepositoryImpl: CharacterRepository {
@@ -38,6 +39,10 @@ final class CharacterRepositoryImpl: CharacterRepository {
 
     func favorites() -> [Character] {
         store.favorites()
+    }
+
+    func observeFavorites() -> AnyPublisher<[Character], Never> {
+        store.favoritesPublisher()
     }
 
     func isFavorite(id: Int) -> Bool {

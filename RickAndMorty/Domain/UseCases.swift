@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 struct GetCharactersUseCase: Sendable {
     let repository: CharacterRepository
@@ -34,6 +35,14 @@ struct GetFavoritesUseCase: Sendable {
 
     func callAsFunction() -> [Character] {
         repository.favorites()
+    }
+}
+
+struct ObserveFavoritesUseCase: Sendable {
+    let repository: CharacterRepository
+
+    func callAsFunction() -> AnyPublisher<[Character], Never> {
+        repository.observeFavorites()
     }
 }
 

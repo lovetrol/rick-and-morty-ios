@@ -38,6 +38,9 @@ final class AppAssembly: Assembly {
         container.register(GetFavoritesUseCase.self) { r in
             GetFavoritesUseCase(repository: r.resolve(CharacterRepository.self)!)
         }
+        container.register(ObserveFavoritesUseCase.self) { r in
+            ObserveFavoritesUseCase(repository: r.resolve(CharacterRepository.self)!)
+        }
         container.register(IsFavoriteUseCase.self) { r in
             IsFavoriteUseCase(repository: r.resolve(CharacterRepository.self)!)
         }
