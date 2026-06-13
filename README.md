@@ -39,11 +39,45 @@ Desarrollada como parte de un examen técnico para el rol de Desarrollador Móvi
 
 ## Arquitectura
 
-El proyecto sigue el patrón MVVM junto con una arquitectura limpia, apoyándose en Combine y async/await:
+El proyecto sigue el patrón MVVM junto con Clean Architecture, apoyándose en Combine y async/await. Se separa en tres capas con una regla de dependencia clara: la presentación y los datos dependen del dominio, y el dominio no depende de ninguna otra capa.
 
-- Capa de dominio: modelos de negocio y casos de uso.
-- Capa de datos: repositorios, servicio de red, persistencia con Core Data, DTOs y mappers.
-- Capa de presentación: vistas en SwiftUI y ViewModels.
+- Dominio: modelos de negocio, protocolos de repositorio y casos de uso.
+- Datos: implementación de repositorios, red (URLSession async/await), persistencia con Core Data, DTOs y mappers.
+- Presentación: vistas en SwiftUI y ViewModels (Combine / async-await).
+
+La capa de datos implementa los protocolos definidos en el dominio (inversión de dependencias) y Swinject resuelve las implementaciones concretas.
+
+### Mapa de la arquitectura
+
+```mermaid
+flowchart TB
+    subgraph Presentacion["Capa de presentacion"]
+        V["Vistas (SwiftUI)"]
+        VM["ViewModels"]
+    end
+    subgraph Dominio["Capa de dominio"]
+        UC["Casos de uso"]
+        RP["CharacterRepository (protocolo)"]
+        MO["Modelos"]
+    end
+    subgraph Datos["Capa de datos"]
+        RI["CharacterRepositoryImpl"]
+        AP["API (URLSession)"]
+        CD["Core Data"]
+    end
+    SW["Swinject (inyeccion de dependencias)"]
+
+    V --> VM
+    VM --> UC
+    UC --> RP
+    RI -.->|implementa| RP
+    RI --> AP
+    RI --> CD
+    SW -.->|inyecta| VM
+    SW -.->|inyecta| RI
+```
+
+Lectura del mapa: la vista pide datos a su ViewModel, que ejecuta un caso de uso; el caso de uso depende solo del protocolo de repositorio del dominio. En la capa de datos, `CharacterRepositoryImpl` implementa ese protocolo y decide entre la API y Core Data. Las flechas punteadas (`implementa`, `inyecta`) son las que mantienen el dominio aislado de los detalles.
 
 ## Tecnologías
 
