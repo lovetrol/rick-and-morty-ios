@@ -57,7 +57,7 @@ struct CharacterDetailView: View {
                     viewModel.toggleFavorite()
                 } label: {
                     Image(systemName: viewModel.isFavorite ? "star.fill" : "star")
-                        .foregroundStyle(viewModel.isFavorite ? .yellow : .primary)
+                        .foregroundStyle(viewModel.isFavorite ? Color.mortyAmber : Color.primary)
                 }
                 .accessibilityLabel(viewModel.isFavorite ? "Quitar de favoritos" : "Agregar a favoritos")
             }
@@ -87,7 +87,7 @@ struct CharacterDetailView: View {
                 let total = viewModel.episodes.count
                 VStack(alignment: .leading, spacing: 4) {
                     ProgressView(value: Double(watched), total: Double(max(total, 1)))
-                        .tint(.green)
+                        .tint(.accentColor)
                     Text("Vistos: \(watched) de \(total)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -113,7 +113,7 @@ struct CharacterDetailView: View {
                             }
                             Spacer()
                             Image(systemName: episode.watched ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(episode.watched ? .green : .secondary)
+                                .foregroundStyle(episode.watched ? Color.accentColor : Color.secondary)
                                 .accessibilityHidden(true)
                         }
                         .contentShape(Rectangle())
