@@ -75,6 +75,9 @@ final class CharactersViewModel: ObservableObject {
             nextPage += 1
             endReached = !result.hasNextPage
             characters = reset ? result.items : characters + result.items
+            // Calienta la cache de miniaturas en segundo plano: cuando la fila aparezca, la
+            // imagen ya estara lista (no depende de que se complete el .task de cada celda).
+            ImageLoader.shared.prefetch(result.items.compactMap { URL(string: $0.imageURL) })
             errorMessage = nil
         } catch {
             if reset { characters = [] }
