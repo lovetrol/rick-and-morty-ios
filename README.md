@@ -9,6 +9,7 @@ Desarrollada como parte de un examen técnico para el rol de Desarrollador Móvi
 - [Características](#características)
 - [Capturas de pantalla](#capturas-de-pantalla)
 - [Arquitectura](#arquitectura)
+- [Seguridad](#seguridad)
 - [Tecnologías](#tecnologías)
 - [Requisitos previos](#requisitos-previos)
 - [Cómo ejecutar el proyecto](#cómo-ejecutar-el-proyecto)
@@ -78,6 +79,13 @@ flowchart TB
 ```
 
 Lectura del mapa: la vista pide datos a su ViewModel, que ejecuta un caso de uso; el caso de uso depende solo del protocolo de repositorio del dominio. En la capa de datos, `CharacterRepositoryImpl` implementa ese protocolo y decide entre la API y Core Data. Las flechas punteadas (`implementa`, `inyecta`) son las que mantienen el dominio aislado de los detalles.
+
+## Seguridad
+
+- Acceso biométrico: la pantalla de Favoritos se protege con Face ID o Touch ID mediante `LocalAuthentication`.
+- Sin secretos en el repositorio: la app usa MapKit, que no requiere clave de API, por lo que no hay credenciales que versionar.
+- Comunicación cifrada: todas las llamadas a la API de Rick and Morty viajan por HTTPS (TLS).
+- Persistencia local: personajes, favoritos y episodios vistos se guardan con Core Data, en el contenedor privado de la aplicación.
 
 ## Tecnologías
 
