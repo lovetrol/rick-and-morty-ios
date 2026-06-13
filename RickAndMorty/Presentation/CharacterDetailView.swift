@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CharacterDetailView: View {
     @StateObject private var viewModel: CharacterDetailViewModel
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     init(character: Character) {
         _viewModel = StateObject(wrappedValue: CharacterDetailViewModel(
@@ -18,21 +19,22 @@ struct CharacterDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                CachedAsyncImage(url: URL(string: character.imageURL))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 300)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    infoRow("Estado", character.status.label)
-                    infoRow("Especie", character.species)
-                    if !character.type.isEmpty {
-                        infoRow("Tipo", character.type)
+                if verticalSizeClass == .compact {
+                    // En horizontal la imagen va junto a los datos para no ocupar toda la pantalla.
+                    HStack(alignment: .top, spacing: 16) {
+                        CachedAsyncImage(url: URL(string: character.imageURL))
+                            .frame(width: 200, height: 200)
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .accessibilityHidden(true)
+                        infoColumn
                     }
-                    infoRow("Género", character.gender)
-                    infoRow("Origen", character.originName)
-                    infoRow("Ubicación", character.locationName)
+                } else {
+                    CachedAsyncImage(url: URL(string: character.imageURL))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 300)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .accessibilityHidden(true)
+                    infoColumn
                 }
 
                 NavigationLink {
@@ -63,6 +65,20 @@ struct CharacterDetailView: View {
             }
         }
         .task { await viewModel.onAppear() }
+    }
+
+    @ViewBuilder
+    private var infoColumn: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            infoRow("Estado", character.status.label)
+            infoRow("Especie", character.species)
+            if !character.type.isEmpty {
+                infoRow("Tipo", character.type)
+            }
+            infoRow("Género", character.gender)
+            infoRow("Origen", character.originName)
+            infoRow("Ubicación", character.locationName)
+        }
     }
 
     private func infoRow(_ title: String, _ value: String) -> some View {
