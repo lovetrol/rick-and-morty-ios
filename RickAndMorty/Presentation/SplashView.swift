@@ -22,10 +22,15 @@ struct SplashView: View {
                 // Mientras llega el GIF animado, se muestra el primer fotograma (estatico).
                 if let display = animated ?? firstFrame {
                     let aspect = max(display.size.width / max(display.size.height, 1), 0.1)
-                    let gifWidth = geo.size.width * widthFraction
+                    // Cabe en cualquier orientacion: se limita por ancho Y por alto (la
+                    // restriccion menor), manteniendo la proporcion del GIF.
+                    let maxW = geo.size.width * widthFraction
+                    let maxH = geo.size.height * widthFraction
+                    let w = min(maxW, maxH * aspect)
+                    let h = w / aspect
 
                     GIFPlayerView(image: display, contentMode: .scaleAspectFit)
-                        .frame(width: gifWidth, height: gifWidth / aspect)
+                        .frame(width: w, height: h)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)

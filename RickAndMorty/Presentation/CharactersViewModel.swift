@@ -15,9 +15,24 @@ final class CharactersViewModel: ObservableObject {
 
     private let getCharacters: GetCharactersUseCase
     private var nextPage = 1
+    private var cancellables = Set<AnyCancellable>()
 
     init(getCharacters: GetCharactersUseCase) {
         self.getCharacters = getCharacters
+        observeSearch()
+    }
+
+    /// Busqueda en vivo: al escribir, espera una micro-pausa (debounce) antes de consultar la
+    /// API, para no lanzar una peticion por cada tecla.
+    private func observeSearch() {
+        $query
+            .dropFirst()
+            .debounce(for: .milliseconds(400), scheduler: DispatchQueue.main)
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                Task { await self?.loadFirstPage() }
+            }
+            .store(in: &cancellables)
     }
 
     var hasActiveFilters: Bool {

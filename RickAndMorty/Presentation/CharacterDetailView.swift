@@ -82,6 +82,20 @@ struct CharacterDetailView: View {
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
 
+            if !viewModel.episodes.isEmpty {
+                let watched = viewModel.episodes.filter { $0.watched }.count
+                let total = viewModel.episodes.count
+                VStack(alignment: .leading, spacing: 4) {
+                    ProgressView(value: Double(watched), total: Double(max(total, 1)))
+                        .tint(.green)
+                    Text("Vistos: \(watched) de \(total)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Episodios vistos: \(watched) de \(total)")
+            }
+
             if viewModel.isLoadingEpisodes {
                 ProgressView().frame(maxWidth: .infinity)
                     .accessibilityLabel("Cargando episodios")

@@ -4,8 +4,6 @@ Aplicación iOS nativa que consume la API pública de Rick and Morty para explor
 
 Desarrollada como parte de un examen técnico para el rol de Desarrollador Móvil Senior.
 
-Estado del proyecto: en desarrollo.
-
 ## Tabla de contenido
 
 - [Características](#características)
@@ -31,11 +29,13 @@ Estado del proyecto: en desarrollo.
 
 ## Capturas de pantalla
 
-Las capturas se irán agregando conforme avance el desarrollo. Coloca los archivos PNG en `docs/screenshots/` con los nombres indicados.
-
-| Listado | Detalle | Favoritos | Mapa |
+| Splash | Listado | Filtros | Detalle |
 | --- | --- | --- | --- |
-| ![Listado de personajes](docs/screenshots/listado.png) | ![Detalle del personaje](docs/screenshots/detalle.png) | ![Favoritos](docs/screenshots/favoritos.png) | ![Mapa de ubicaciones](docs/screenshots/mapa.png) |
+| ![Splash](docs/screenshots/splash.png) | ![Listado de personajes](docs/screenshots/listado.png) | ![Filtros y búsqueda](docs/screenshots/filtros.png) | ![Detalle del personaje](docs/screenshots/detalle.png) |
+
+| Biometría | Favoritos | Mapa |
+| --- | --- | --- |
+| ![Acceso biométrico](docs/screenshots/biometria.png) | ![Favoritos](docs/screenshots/favoritos.png) | ![Mapa de ubicaciones](docs/screenshots/mapa.png) |
 
 ## Arquitectura
 
@@ -59,8 +59,8 @@ El proyecto sigue el patrón MVVM junto con una arquitectura limpia, apoyándose
 ## Requisitos previos
 
 - macOS reciente
-- Xcode (versión reciente)
-- iOS 26 o superior (deployment target del proyecto; usa APIs de iOS 17+ como el nuevo MapKit y ContentUnavailableView)
+- Xcode 26 o superior (el proyecto se compila con el SDK de iOS 26 y Swift reciente)
+- Simulador o dispositivo con iOS 26 o superior (deployment target del proyecto)
 - Dependencia vía Swift Package Manager: Swinject (Xcode la resuelve al abrir el proyecto)
 
 ## Cómo ejecutar el proyecto
@@ -95,4 +95,10 @@ Este proyecto consume la API pública de Rick and Morty:
 
 ## Estructura del proyecto
 
-La estructura por capas se construirá durante el desarrollo siguiendo la separación de dominio, datos y presentación. El proyecto parte de una plantilla de aplicación SwiftUI con Core Data ya integrado.
+El código se organiza por capas, separando responsabilidades:
+
+- `Domain/`: modelos de negocio, protocolos de repositorio y casos de uso.
+- `Data/`: cliente de red (URLSession async/await), persistencia con Core Data, DTOs y mappers.
+- `Presentation/`: vistas SwiftUI y ViewModels (`@MainActor`, Combine).
+- `Core/`: utilidades compartidas (caché de imágenes y reproducción del GIF del splash).
+- `DI/`: configuración de inyección de dependencias con Swinject.
